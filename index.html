@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b12" />
+  <meta name="description" content="NOVA CLIENT — giới thiệu client Minecraft với giao diện hiện đại, tính năng nổi bật và hướng dẫn cài đặt." />
+  <title>NOVA CLIENT — Chơi theo cách của bạn</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+    :root {
+      --bg: #090b12;
+      --panel: #10131d;
+      --panel-2: #141927;
+      --line: rgba(255,255,255,.09);
+      --text: #f4f6ff;
+      --muted: #9ba4ba;
+      --accent: #8b7cff;
+      --accent-2: #48d9c2;
+      --glow: rgba(139,124,255,.26);
+      --radius: 22px;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.65;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -2;
+      background: radial-gradient(ellipse at 75% 8%, rgba(111,91,255,.16), transparent 32%),
+                  radial-gradient(ellipse at 10% 48%, rgba(38,209,190,.08), transparent 28%),
+                  linear-gradient(180deg, #090b12 0%, #0b0e17 55%, #090b12 100%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin-inline: auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 50; backdrop-filter: blur(18px);
+      background: rgba(9,11,18,.78); border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: .08em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #5547d8); box-shadow: 0 8px 28px var(--glow);
+      color: white; font-size: 19px;
+    }
+    .brand small { display: block; color: var(--muted); font: 600 9px 'Be Vietnam Pro', sans-serif; letter-spacing: .2em; margin-top: -3px; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: #b5bdd0; font-size: 13px; font-weight: 600; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover { color: white; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: white; cursor: pointer; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+      border: 1px solid transparent; border-radius: 12px; padding: 12px 18px;
+      font-weight: 700; font-size: 13px; cursor: pointer; transition: .22s ease;
+    }
+    .btn-primary { color: #fff; background: linear-gradient(110deg, #7969f5, #6554da); box-shadow: 0 10px 30px rgba(108,91,235,.25); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(108,91,235,.36); }
+    .btn-ghost { color: #dce0ef; border-color: var(--line); background: rgba(255,255,255,.025); }
+    .btn-ghost:hover { border-color: rgba(139,124,255,.5); background: rgba(139,124,255,.08); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #b9b1ff; font-size: 11px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--accent); }
+    .hero { position: relative; padding: 92px 0 78px; }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 54px; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1 { max-width: 650px; margin: 22px 0 20px; font: 700 clamp(42px, 6vw, 72px)/1.05 'Space Grotesk', sans-serif; letter-spacing: -.055em; }
+    .gradient-text { background: linear-gradient(100deg, #b9b0ff 5%, #8a7aff 50%, #52dec9 100%); color: transparent; background-clip: text; -webkit-background-clip: text; }
+    .hero-copy { max-width: 530px; color: var(--muted); font-size: 15px; line-height: 1.9; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 28px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 22px; color: #8f98ad; font-size: 11px; font-weight: 600; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+    .visual { position: relative; min-height: 430px; display: grid; place-items: center; }
+    .visual-glow { position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: rgba(105,88,244,.16); filter: blur(70px); }
+    .client-window {
+      position: relative; z-index: 2; width: min(100%, 490px); border-radius: 19px; overflow: hidden;
+      background: linear-gradient(145deg, rgba(24,29,45,.98), rgba(13,16,26,.98));
+      border: 1px solid rgba(173,163,255,.24); box-shadow: 0 30px 90px rgba(0,0,0,.52), 0 0 55px rgba(112,96,255,.12);
+      transform: perspective(1000px) rotateY(-7deg) rotateX(3deg);
+    }
+    .window-top { height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.025); }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: #6d7385; }
+    .window-label { color: #8992a9; font: 600 9px 'Space Grotesk', sans-serif; letter-spacing: .18em; }
+    .window-content { padding: 24px; }
+    .window-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .window-heading strong { font: 700 20px 'Space Grotesk', sans-serif; letter-spacing: .04em; }
+    .status { border: 1px solid rgba(72,217,194,.2); color: #6de4d1; background: rgba(72,217,194,.08); border-radius: 20px; padding: 5px 9px; font-size: 9px; font-weight: 700; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .stat { padding: 15px 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); }
+    .stat span { display: block; color: #8791a9; font-size: 9px; margin-bottom: 4px; }
+    .stat strong { font: 700 23px 'Space Grotesk', sans-serif; }
+    .stat em { color: var(--accent-2); font: normal 9px 'Space Grotesk', sans-serif; }
+    .module-list { margin-top: 16px; padding: 15px; background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 13px; }
+    .module-head { display: flex; justify-content: space-between; color: #9ba4ba; font-size: 10px; margin-bottom: 12px; }
+    .module-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.045); font-size: 10px; color: #d7dced; }
+    .module-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: rgba(139,124,255,.14); color: #b8afff; }
+    .module-row small { margin-left: auto; color: #75dcca; font-size: 9px; }
+    .float-tag { position: absolute; z-index: 3; padding: 12px 15px; border: 1px solid rgba(255,255,255,.1); border-radius: 13px; background: rgba(18,22,34,.9); backdrop-filter: blur(12px); box-shadow: 0 14px 35px rgba(0,0,0,.25); color: #dce0f1; font-size: 10px; font-weight: 700; }
+    .float-tag b { color: var(--accent-2); }
+    .tag-one { top: 43px; right: -5px; transform: rotate(5deg); }
+    .tag-two { bottom: 42px; left: -4px; transform: rotate(-5deg); }
+    .trust-strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.018); }
+    .trust-inner { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+    .trust-label { max-width: 190px; color: #737e94; font-size: 10px; line-height: 1.6; }
+    .trust-item { display: flex; align-items: center; gap: 10px; color: #c4cada; font-size: 11px; font-weight: 700; }
+    .trust-item i { color: var(--accent); font-style: normal; font-size: 17px; }
+    section { padding: 100px 0; }
+    .section-head { max-width: 620px; margin-bottom: 42px; }
+    .section-head h2 { margin: 15px 0 13px; font: 700 clamp(30px,4vw,46px)/1.12 'Space Grotesk', sans-serif; letter-spacing: -.04em; }
+    .section-head p { color: var(--muted); font-size: 13px; line-height: 1.9; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; }
+    .feature-card { position: relative; min-height: 220px; padding: 25px; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(145deg, rgba(21,26,40,.92), rgba(14,17,27,.9)); transition: transform .25s, border-color .25s; }
+    .feature-card:hover { transform: translateY(-5px); border-color: rgba(139,124,255,.35); }
+    .feature-icon { width: 44px; height: 44px; margin-bottom: 23px; display: grid; place-items: center; border-radius: 13px; color: #c3bcff; background: rgba(139,124,255,.12); border: 1px solid rgba(139,124,255,.17); font-size: 19px; }
+    .feature-card h3 { margin-bottom: 9px; font: 700 17px 'Space Grotesk', sans-serif; }
+    .feature-card p { margin: 0; max-width: 300px; color: var(--muted); font-size: 11px; line-height: 1.85; }
+    .card-index { position: absolute; top: 23px; right: 23px; color: rgba(255,255,255,.16); font: 700 12px 'Space Grotesk', sans-serif; }
+    .showcase { padding-top: 10px; }
+    .showcase-panel { position: relative; display: grid; grid-template-columns: .85fr 1.15fr; gap: 30px; align-items: center; padding: 42px; border: 1px solid rgba(139,124,255,.2); border-radius: 26px; overflow: hidden; background: radial-gradient(ellipse at 80% 50%, rgba(105,88,244,.17), transparent 42%), linear-gradient(130deg, #151a29, #0d111b 70%); }
+    .showcase-copy h2 { margin: 14px 0; font: 700 clamp(28px,3.7vw,42px)/1.12 'Space Grotesk', sans-serif; letter-spacing: -.04em; }
+    .showcase-copy p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .check-list { display: grid; gap: 10px; margin-top: 24px; }
+    .check-list span { color: #c8d0e1; font-size: 11px; display: flex; gap: 10px; align-items: center; }
+    .check-list b { color: var(--accent-2); font-size: 13px; }
+    .game-preview { min-height: 300px; position: relative; border-radius: 17px; overflow: hidden; border: 1px solid rgba(255,255,255,.13); background: linear-gradient(180deg, rgba(25,35,58,.25), rgba(8,11,17,.35)), linear-gradient(160deg, #354c67, #18293b 54%, #17241e 55%, #101914); }
+    .game-preview::before { content:''; position:absolute; inset:0; opacity:.22; background-image: linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px); background-size: 28px 28px; transform: perspective(250px) rotateX(35deg) scale(1.4); transform-origin: bottom; }
+    .pixel-sun { position:absolute; top:36px; right:60px; width:52px; height:52px; background:#d6d4aa; box-shadow:0 0 45px rgba(214,212,170,.25); }
+    .mountain { position:absolute; bottom:50px; width:0; height:0; border-left:130px solid transparent; border-right:130px solid transparent; border-bottom:165px solid #263a40; }
+    .mountain.m1 { left:10%; bottom:42px; border-bottom-color:#314b4b; }
+    .mountain.m2 { right:4%; bottom:34px; border-left-width:160px; border-right-width:160px; border-bottom-width:190px; border-bottom-color:#1c3436; }
+    .hud { position:absolute; inset:16px; display:flex; flex-direction:column; justify-content:space-between; font:600 9px 'Space Grotesk',sans-serif; text-shadow:0 1px 3px #000; }
+    .hud-top { display:flex; justify-content:space-between; color:#ecf2f9; }
+    .hud-box { align-self:flex-start; padding:8px 10px; background:rgba(7,10,16,.62); border:1px solid rgba(255,255,255,.16); color:#e9edfa; line-height:1.8; }
+    .hud-bottom { display:flex; justify-content:center; gap:4px; }
+    .hotbar { width:24px; height:24px; border:1px solid rgba(255,255,255,.65); background:rgba(8,12,17,.58); }
+    .hotbar.active { outline:2px solid white; outline-offset:-2px; background:rgba(139,124,255,.4); }
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 15px; counter-reset: step; }
+    .step { padding: 24px; border-radius: 18px; background: rgba(255,255,255,.025); border: 1px solid var(--line); counter-increment: step; }
+    .step-number { width: 34px; height: 34px; display:grid; place-items:center; border-radius:10px; margin-bottom:18px; color:#c1baff; background:rgba(139,124,255,.13); font:700 12px 'Space Grotesk',sans-serif; }
+    .step h3 { margin-bottom:8px; font:700 15px 'Space Grotesk',sans-serif; }
+    .step p { color:var(--muted); font-size:11px; line-height:1.8; margin:0; }
+    .download-card { position:relative; display:flex; align-items:center; justify-content:space-between; gap:30px; padding:38px 42px; border:1px solid rgba(139,124,255,.22); border-radius:24px; background:linear-gradient(110deg,rgba(112,94,245,.16),rgba(72,217,194,.055) 75%),#111522; overflow:hidden; }
+    .download-card::after { content:'N'; position:absolute; right:27%; top:-95px; color:rgba(255,255,255,.025); font:700 290px 'Space Grotesk',sans-serif; pointer-events:none; }
+    .download-card h2 { margin:12px 0 8px; font:700 clamp(25px,3.5vw,39px)/1.1 'Space Grotesk',sans-serif; letter-spacing:-.04em; }
+    .download-card p { margin:0; color:var(--muted); font-size:12px; }
+    .download-action { position:relative; z-index:1; flex-shrink:0; }
+    .faq-grid { display:grid; grid-template-columns:.72fr 1.28fr; gap:65px; }
+    .faq-grid .section-head { margin:0; }
+    .faq-list { display:grid; gap:10px; }
+    .faq-item { border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.022); overflow:hidden; }
+    .faq-question { width:100%; padding:17px 18px; border:0; display:flex; justify-content:space-between; align-items:center; gap:16px; background:transparent; color:#e9edf8; text-align:left; font-size:12px; font-weight:700; cursor:pointer; }
+    .faq-question span:last-child { color:#a99fff; font-size:18px; transition:transform .2s; }
+    .faq-answer { max-height:0; overflow:hidden; transition:max-height .3s ease; }
+    .faq-answer p { padding:0 18px 17px; margin:0; color:var(--muted); font-size:11px; line-height:1.85; }
+    .faq-item.open .faq-answer { max-height:150px; }
+    .faq-item.open .faq-question span:last-child { transform:rotate(45deg); }
+    footer { padding:28px 0; border-top:1px solid var(--line); color:#788298; font-size:10px; }
+    .footer-inner { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .footer-links { display:flex; gap:18px; }
+    .footer-links a:hover { color:white; }
+    .toast { position:fixed; z-index:100; left:50%; bottom:24px; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:11px 16px; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:#1a2030; color:#eff2ff; font-size:11px; box-shadow:0 10px 30px rgba(0,0,0,.35); transition:.25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .reveal { opacity:0; transform:translateY(18px); transition:opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    @media (max-width: 900px) {
+      .hero-grid { gap:22px; grid-template-columns:1fr 1fr; }
+      .tag-one { right:0; }.tag-two { left:0; }
+      .faq-grid { gap:35px; }
+      .showcase-panel { padding:30px; }
+    }
+    @media (max-width: 720px) {
+      .wrap { width:min(100% - 32px, var(--max)); }
+      .nav { height:66px; }
+      .menu-toggle { display:grid; place-items:center; }
+      .nav-links { display:none; position:absolute; top:66px; left:0; right:0; padding:18px 22px 22px; flex-direction:column; align-items:stretch; gap:0; background:rgba(10,13,21,.98); border-bottom:1px solid var(--line); }
+      .nav-links.open { display:flex; }
+      .nav-links a { padding:12px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+      .nav-actions .btn { display:none; }
+      .hero { padding:65px 0 48px; }
+      .hero-grid { grid-template-columns:1fr; }
+      h1 { font-size:clamp(43px,13vw,62px); }
+      .hero-copy { font-size:13px; }
+      .visual { min-height:350px; margin-top:4px; }
+      .client-window { transform:none; }
+      .tag-one { top:7px; right:-2px; }.tag-two { bottom:5px; left:-2px; }
+      .trust-inner { padding:20px 0; display:grid; grid-template-columns:1fr 1fr; gap:17px; }
+      .trust-label { grid-column:1/-1; max-width:none; }
+      section { padding:70px 0; }
+      .feature-grid { grid-template-columns:1fr; }
+      .feature-card { min-height:190px; }
+      .showcase-panel { grid-template-columns:1fr; padding:24px; }
+      .game-preview { min-height:260px; }
+      .steps { grid-template-columns:1fr; }
+      .download-card { padding:28px 24px; align-items:flex-start; flex-direction:column; }
+      .faq-grid { grid-template-columns:1fr; gap:25px; }
+      .footer-inner { align-items:flex-start; flex-direction:column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } .reveal { opacity:1; transform:none; } }
+  </style>
+</head>
+<body>
+  <!-- SỬA THÔNG TIN WEBSITE TẠI ĐÂY -->
+  <script>
+    const SITE_CONFIG = {
+      brand: 'NOVA CLIENT',
+      discordUrl: '',       // Dán link Discord của bạn vào giữa hai dấu nháy.
+      downloadUrl: ''       // Dán link tải client của bạn vào giữa hai dấu nháy.
+    };
+  </script>
+
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="NOVA CLIENT trang chủ">
+        <span class="brand-mark">N</span><span><span class="brand-name">NOVA CLIENT</span><small>MINECRAFT EXPERIENCE</small></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+        <a href="#tong-quan">Tổng quan</a>
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#bat-dau">Bắt đầu</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary contact-link" href="#lien-he">Nhận client <span>↗</span></a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div class="reveal visible">
+          <div class="eyebrow">Minecraft client · Your next experience</div>
+          <h1>CHƠI GAME.<br><span class="gradient-text">THEO CÁCH CỦA BẠN.</span></h1>
+          <p class="hero-copy">Một trải nghiệm Minecraft gọn gàng, linh hoạt và dễ cá nhân hóa. Khám phá giao diện, tùy chỉnh thiết lập và tìm ra phong cách chơi phù hợp với bạn.</p>
+          <div class="hero-buttons">
+            <a class="btn btn-primary contact-link" href="#lien-he">Khám phá client <span>↗</span></a>
+            <a class="btn btn-ghost" href="#tinh-nang">Xem tính năng <span>↓</span></a>
+          </div>
+          <div class="hero-meta">
+            <span><i class="dot"></i> Giao diện dễ sử dụng</span>
+            <span>✦ Tùy chỉnh linh hoạt</span>
+            <span>⌘ Thiết kế tối giản</span>
+          </div>
+        </div>
+        <div class="visual reveal">
+          <div class="visual-glow"></div>
+          <div class="float-tag tag-one">PERFORMANCE <b>＋</b></div>
+          <div class="float-tag tag-two">YOUR GAME, YOUR RULES <b>✦</b></div>
+          <div class="client-window">
+            <div class="window-top"><div class="window-dots"><i></i><i></i><i></i></div><div class="window-label">CLIENT CONTROL CENTER</div><div style="width:27px"></div></div>
+            <div class="window-content">
+              <div class="window-heading"><strong class="brand-name">NOVA CLIENT</strong><span class="status">● READY TO PLAY</span></div>
+              <div class="stats">
+                <div class="stat"><span>PROFILE</span><strong>01</strong><em>ACTIVE</em></div>
+                <div class="stat"><span>MODULES</span><strong>12</strong><em>CONFIGURED</em></div>
+                <div class="stat"><span>VERSION</span><strong>1.8.9</strong><em>EXAMPLE</em></div>
+              </div>
+              <div class="module-list">
+                <div class="module-head"><span>QUICK SETTINGS</span><span>3 ENABLED</span></div>
+                <div class="module-row"><span class="module-icon">⌘</span> Interface settings <small>ENABLED</small></div>
+                <div class="module-row"><span class="module-icon">◈</span> HUD customization <small>ENABLED</small></div>
+                <div class="module-row"><span class="module-icon">⚙</span> Personal profiles <small>READY</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip"><div class="wrap trust-inner">
+      <div class="trust-label">ĐƯỢC THIẾT KẾ ĐỂ BẠN TẬP TRUNG VÀO TRẢI NGHIỆM CHƠI GAME.</div>
+      <div class="trust-item"><i>◈</i> Giao diện trực quan</div>
+      <div class="trust-item"><i>⌘</i> Dễ tùy chỉnh</div>
+      <div class="trust-item"><i>✧</i> Nhẹ nhàng, gọn gàng</div>
+    </div></div>
+
+    <section id="tong-quan">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">01 / Tổng quan</div>
+          <h2>MỌI THỨ BẠN CẦN.<br><span class="gradient-text">TRONG MỘT CLIENT.</span></h2>
+          <p>NOVA CLIENT là mẫu giao diện giới thiệu client Minecraft. Bạn có thể thay phần mô tả và danh sách tính năng bên dưới bằng thông tin chính xác của client mình.</p>
+        </div>
+        <div class="feature-grid" id="tinh-nang">
+          <article class="feature-card reveal"><span class="card-index">01</span><div class="feature-icon">◉</div><h3>Trải nghiệm mượt mà</h3><p>Giới thiệu các tùy chọn tối ưu và thiết lập giúp người chơi điều chỉnh trải nghiệm theo cấu hình máy.</p></article>
+          <article class="feature-card reveal"><span class="card-index">02</span><div class="feature-icon">⌗</div><h3>Cá nhân hóa HUD</h3><p>Sắp xếp giao diện hiển thị theo ý thích, giữ những thông tin cần thiết luôn trong tầm mắt.</p></article>
+          <article class="feature-card reveal"><span class="card-index">03</span><div class="feature-icon">⚙</div><h3>Thiết lập linh hoạt</h3><p>Quản lý các tùy chọn và cấu hình riêng để bạn dễ dàng chuyển đổi phong cách sử dụng.</p></article>
+          <article class="feature-card reveal"><span class="card-index">04</span><div class="feature-icon">⌘</div><h3>Phím tắt tiện lợi</h3><p>Tùy chỉnh thao tác nhanh, giúp việc mở bảng cài đặt và điều khiển thuận tiện hơn.</p></article>
+          <article class="feature-card reveal"><span class="card-index">05</span><div class="feature-icon">◫</div><h3>Giao diện hiện đại</h3><p>Bố cục rõ ràng, màu sắc dễ nhìn và các mục được sắp xếp để người mới cũng dễ làm quen.</p></article>
+          <article class="feature-card reveal"><span class="card-index">06</span><div class="feature-icon">✦</div><h3>Cập nhật thường xuyên</h3><p>Đăng tải thông tin phiên bản mới, thay đổi và ghi chú cập nhật ngay trên trang giới thiệu.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase">
+      <div class="wrap">
+        <div class="showcase-panel reveal">
+          <div class="showcase-copy">
+            <div class="eyebrow">02 / Giao diện</div>
+            <h2>ĐƠN GIẢN.<br><span class="gradient-text">ĐÚNG CHẤT CỦA BẠN.</span></h2>
+            <p>Không cần bố cục phức tạp. Những thông tin quan trọng được trình bày rõ ràng, để bạn dễ theo dõi và nhanh chóng tìm được thiết lập mong muốn.</p>
+            <div class="check-list"><span><b>✓</b> Bố cục dễ quan sát</span><span><b>✓</b> Màu sắc đồng bộ</span><span><b>✓</b> Tương thích nhiều kích thước màn hình</span></div>
+          </div>
+          <div class="game-preview" role="img" aria-label="Hình minh họa giao diện Minecraft với HUD">
+            <div class="pixel-sun"></div><div class="mountain m1"></div><div class="mountain m2"></div>
+            <div class="hud"><div class="hud-top"><span>XYZ: 124 / 68 / -239</span><span>FPS: -- · PING: --</span></div><div class="hud-box">NOVA CLIENT<br><span style="color:#6de4d1">PROFILE: DEFAULT</span><br>HUD: CUSTOM</div><div class="hud-bottom"><i class="hotbar"></i><i class="hotbar"></i><i class="hotbar"></i><i class="hotbar active"></i><i class="hotbar"></i><i class="hotbar"></i><i class="hotbar"></i><i class="hotbar"></i><i class="hotbar"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bat-dau">
+      <div class="wrap">
+        <div class="section-head reveal"><div class="eyebrow">03 / Bắt đầu</div><h2>3 BƯỚC ĐỂ <span class="gradient-text">BẮT ĐẦU.</span></h2><p>Hướng dẫn mẫu để người chơi biết cách nhận client và bắt đầu sử dụng.</p></div>
+        <div class="steps">
+          <article class="step reveal"><div class="step-number">01</div><h3>Nhận bản client</h3><p>Truy cập kênh chính thức của bạn để lấy liên kết tải và thông tin phiên bản mới nhất.</p></article>
+          <article class="step reveal"><div class="step-number">02</div><h3>Cài đặt theo hướng dẫn</h3><p>Đọc kỹ hướng dẫn đi kèm, kiểm tra phiên bản Minecraft và các yêu cầu cần thiết.</p></article>
+          <article class="step reveal"><div class="step-number">03</div><h3>Mở game và trải nghiệm</h3><p>Khởi chạy client, tùy chỉnh các thiết lập mong muốn và bắt đầu chơi.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="lien-he" style="padding-top:15px">
+      <div class="wrap">
+        <div class="download-card reveal">
+          <div><div class="eyebrow">Ready when you are</div><h2>SẴN SÀNG TRẢI NGHIỆM?</h2><p>Nhận link tải và thông tin hỗ trợ từ kênh chính thức của client.</p></div>
+          <div class="download-action"><a class="btn btn-primary" id="downloadButton" href="#lien-he">Nhận link tải <span>↗</span></a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap faq-grid">
+        <div class="section-head reveal"><div class="eyebrow">04 / FAQ</div><h2>CÂU HỎI <span class="gradient-text">THƯỜNG GẶP.</span></h2><p>Một vài thông tin cơ bản để người chơi hiểu rõ hơn trước khi sử dụng client.</p></div>
+        <div class="faq-list reveal">
+          <div class="faq-item open"><button class="faq-question" aria-expanded="true"><span>Client hỗ trợ phiên bản Minecraft nào?</span><span>＋</span></button><div class="faq-answer"><p>Phiên bản hỗ trợ cần được cập nhật theo client thực tế. Hãy thay nội dung này bằng danh sách phiên bản chính xác của bạn.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Làm thế nào để tải client?</span><span>＋</span></button><div class="faq-answer"><p>Nhấn nút “Nhận link tải” để truy cập kênh tải chính thức. Bạn cần thêm liên kết Discord hoặc link tải vào phần cấu hình trong file HTML.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Client có miễn phí không?</span><span>＋</span></button><div class="faq-answer"><p>Hãy cập nhật mục này theo chính sách phát hành thực tế của client: miễn phí, trả phí hoặc có các gói sử dụng khác nhau.</p></div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Cần hỗ trợ thì liên hệ ở đâu?</span><span>＋</span></button><div class="faq-answer"><p>Người chơi có thể liên hệ qua Discord hoặc kênh cộng đồng chính thức được bạn thêm vào trang.</p></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-inner"><div>© <span id="year"></span> <span class="brand-name">NOVA CLIENT</span>. All rights reserved.</div><div class="footer-links"><a href="#tong-quan">Tổng quan</a><a href="#tinh-nang">Tính năng</a><a href="#faq">FAQ</a></div></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Áp dụng tên thương hiệu ở mọi vị trí.
+    document.querySelectorAll('.brand-name').forEach(el => el.textContent = SITE_CONFIG.brand);
+    document.title = SITE_CONFIG.brand + ' — Chơi theo cách của bạn';
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // Nếu đã thêm link tải thì nút tải mở link; nếu chưa, chuyển người dùng tới Discord.
+    const downloadButton = document.getElementById('downloadButton');
+    if (SITE_CONFIG.downloadUrl.trim()) {
+      downloadButton.href = SITE_CONFIG.downloadUrl;
+      downloadButton.target = '_blank';
+      downloadButton.rel = 'noopener noreferrer';
+    } else if (SITE_CONFIG.discordUrl.trim()) {
+      downloadButton.href = SITE_CONFIG.discordUrl;
+      downloadButton.target = '_blank';
+      downloadButton.rel = 'noopener noreferrer';
+      downloadButton.innerHTML = 'Nhận link tải qua Discord <span>↗</span>';
+    } else {
+      downloadButton.addEventListener('click', e => {
+        e.preventDefault();
+        showToast('Bạn cần thêm link tải hoặc Discord trong SITE_CONFIG ở đầu file index.html.');
+      });
+    }
+    document.querySelectorAll('.contact-link').forEach(link => {
+      if (SITE_CONFIG.discordUrl.trim()) {
+        link.href = SITE_CONFIG.discordUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      } else {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          document.getElementById('lien-he').scrollIntoView({behavior:'smooth'});
+          showToast('Thêm link Discord của bạn trong SITE_CONFIG để nhận liên hệ.');
+        });
+      }
+    });
+
+    // Menu dành cho điện thoại.
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      const opened = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(opened));
+      menuToggle.textContent = opened ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.textContent = '☰';
+    }));
+
+    // FAQ accordion.
+    document.querySelectorAll('.faq-question').forEach(button => button.addEventListener('click', () => {
+      const item = button.closest('.faq-item');
+      const willOpen = !item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(other => {
+        other.classList.remove('open');
+        other.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        item.classList.add('open');
+        button.setAttribute('aria-expanded', 'true');
+      }
+    }));
+
+    // Hiệu ứng xuất hiện khi cuộn; tự tắt nếu trình duyệt không hỗ trợ.
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+      }), {threshold: .12});
+      document.querySelectorAll('.reveal:not(.visible)').forEach(el => observer.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    }
+  </script>
+</body>
+</html>
